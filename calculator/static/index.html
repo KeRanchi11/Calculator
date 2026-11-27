@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ماشین‌حساب دقیق | Modular Calculator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">∑</div>
+        <div>
+          <h1>ماشین‌حساب دقیق</h1>
+          <p class="subtitle">محاسبه ده‌دهی بدون خطای ممیز شناور (Decimal Engine)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="precision-pill" class="pill" title="دقت فعال محاسبه">دقت: ۲۸ رقم</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="تغییر تم روشن و تیره" title="تغییر تم روشن و تیره">
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+          <span id="theme-label">تم روشن</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card calculator-card" aria-label="ماشین‌حساب">
+        <div class="display-panel" dir="ltr">
+          <div class="display-meta">
+            <button id="ans-chip" class="ans-chip" type="button" title="درج نتیجه قبلی (ans)" disabled>
+              ans = —
+            </button>
+            <button id="copy-btn" class="copy-btn" type="button" title="کپی نتیجه" disabled>
+              کپی نتیجه
+            </button>
+          </div>
+
+          <label class="sr-only" for="expression-input">عبارت ریاضی</label>
+          <input
+            id="expression-input"
+            class="expression-input"
+            type="text"
+            dir="ltr"
+            inputmode="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="2 + 3 * (4 - 1)"
+            autofocus
+          >
+
+          <div class="result-row">
+            <span class="equals-sign" aria-hidden="true">=</span>
+            <output id="result-value" class="result-value" for="expression-input">0</output>
+          </div>
+
+          <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        </div>
+
+        <div class="quick-funcs" dir="ltr" aria-label="توابع و ثابت‌های ریاضی">
+          <button class="key key-func" type="button" data-insert="sqrt(" title="ریشه دوم">sqrt(</button>
+          <button class="key key-func" type="button" data-insert="abs(" title="قدر مطلق">abs(</button>
+          <button class="key key-func" type="button" data-insert="round(" title="گردکردن: round(x, digits)">round(</button>
+          <button class="key key-func" type="button" data-insert="pi" title="عدد پی">pi</button>
+          <button class="key key-func" type="button" data-insert="e" title="عدد نپر">e</button>
+          <button class="key key-func" type="button" data-insert="ans" title="نتیجه قبلی">ans</button>
+        </div>
+
+        <div class="keypad" dir="ltr" aria-label="صفحه‌کلید ماشین‌حساب">
+          <button class="key key-op" type="button" data-insert="(">(</button>
+          <button class="key key-op" type="button" data-insert=")">)</button>
+          <button class="key key-op" type="button" data-insert=",">,</button>
+          <button class="key key-util" type="button" data-action="clear" title="پاک‌کردن عبارت (Esc)">C</button>
+          <button class="key key-danger" type="button" data-action="reset" title="ریست کامل تاریخچه و ans">AC</button>
+
+          <button class="key" type="button" data-insert="7">7</button>
+          <button class="key" type="button" data-insert="8">8</button>
+          <button class="key" type="button" data-insert="9">9</button>
+          <button class="key key-op" type="button" data-insert="/" title="تقسیم">÷</button>
+          <button class="key key-util" type="button" data-action="backspace" title="حذف یک کاراکتر">⌫</button>
+
+          <button class="key" type="button" data-insert="4">4</button>
+          <button class="key" type="button" data-insert="5">5</button>
+          <button class="key" type="button" data-insert="6">6</button>
+          <button class="key key-op" type="button" data-insert="*" title="ضرب">×</button>
+          <button class="key key-op" type="button" data-insert="^" title="توان">^</button>
+
+          <button class="key" type="button" data-insert="1">1</button>
+          <button class="key" type="button" data-insert="2">2</button>
+          <button class="key" type="button" data-insert="3">3</button>
+          <button class="key key-op" type="button" data-insert="-" title="تفریق یا علامت منفی">-</button>
+          <button class="key key-op" type="button" data-insert="//" title="تقسیم صحیح">//</button>
+
+          <button class="key" type="button" data-insert="0">0</button>
+          <button class="key" type="button" data-insert=".">.</button>
+          <button class="key key-op" type="button" data-insert="%" title="باقی‌مانده">%</button>
+          <button class="key key-op" type="button" data-insert="+" title="جمع">+</button>
+          <button class="key key-equals" type="button" data-action="evaluate" title="محاسبه (Enter)">=</button>
+        </div>
+      </section>
+
+      <aside class="side-column" aria-label="تنظیمات و تاریخچه">
+        <section class="card settings-card">
+          <div class="card-header">
+            <h2>تنظیمات دقت</h2>
+            <span id="precision-value-label" class="muted">۲۸ رقم</span>
+          </div>
+          <div class="precision-controls">
+            <input
+              id="precision-range"
+              type="range"
+              min="1"
+              max="100"
+              value="28"
+              aria-label="تنظیم دقت با اسلایدر"
+            >
+            <input
+              id="precision-number"
+              type="number"
+              min="1"
+              max="100"
+              value="28"
+              dir="ltr"
+              aria-label="تنظیم دقت عددی"
+            >
+          </div>
+        </section>
+
+        <section class="card history-card">
+          <div class="card-header">
+            <div class="history-title-group">
+              <h2>تاریخچه محاسبات</h2>
+              <span id="history-count" class="count-badge">0</span>
+            </div>
+            <button id="clear-history-btn" class="text-btn" type="button" disabled>
+              پاک‌کردن تاریخچه
+            </button>
+          </div>
+
+          <div id="history-empty" class="history-empty">
+            هنوز محاسبه‌ای ثبت نشده است. یک عبارت بنویسید و Enter بزنید.
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+
+        <footer class="hints-card">
+          <span><kbd>Enter</kbd> محاسبه</span>
+          <span><kbd>Esc</kbd> پاک‌کردن عبارت</span>
+          <span>کلیک روی سطر تاریخچه: بازخوانی عبارت</span>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

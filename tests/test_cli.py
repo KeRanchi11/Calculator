@@ -1,4 +1,4 @@
-"""Integration tests for the calculator CLI and interactive REPL."""
+"""Integration tests for the calculator CLI, Web UI launcher flags, and REPL."""
 
 import contextlib
 import io
@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from calculator.cli import main, run_one_shot, run_repl
 from calculator.engine import CalculatorEngine
@@ -65,11 +66,24 @@ class TestCLI(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             self.assertEqual(main(["--precision", "0", "1+1"]), 2)
             self.assertEqual(main(["--json"]), 2)
+            self.assertEqual(main(["--ui", "1+1"]), 2)
+            self.assertEqual(main(["--ui", "--json"]), 2)
             with self.assertRaises(SystemExit) as unknown_flag_exit:
                 main(["--unknown-flag"])
             self.assertEqual(unknown_flag_exit.exception.code, 2)
         self.assertIn("Precision must be between 1 and 100", err.getvalue())
         self.assertIn("--json can only be used", err.getvalue())
+        self.assertIn("--ui cannot be combined", err.getvalue())
+        self.assertIn("--json cannot be used with --ui", err.getvalue())
+
+    def test_ui_cli_flags_dispatch_to_web_ui(self) -> None:
+        with mock.patch("calculator.cli.run_web_ui", return_value=0) as mocked_run:
+            rc = main(["--ui", "--port", "9090", "--no-browser", "--precision", "12"])
+        self.assertEqual(rc, 0)
+        mocked_run.assert_called_once()
+        called_engine = mocked_run.call_args.args[0]
+        self.assertEqual(called_engine.precision, 12)
+        self.assertEqual(mocked_run.call_args.kwargs, {"port": 9090, "open_browser": False})
 
     def test_negative_expressions_without_spaces(self) -> None:
         for argv, expected in (

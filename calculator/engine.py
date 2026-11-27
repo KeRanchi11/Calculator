@@ -31,6 +31,10 @@ class CalculatorEngine:
     def precision(self) -> int:
         return self._precision
 
+    def set_precision(self, precision: int) -> None:
+        """Update calculation precision while preserving existing history and last_result."""
+        self._precision = validate_precision(precision)
+
     @property
     def last_result(self) -> Decimal | None:
         return self._last_result
